@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Hospital Admin - EHRChain{% endblock %}
+
+{% block extra_css %}
+/* --- Tabs Styling --- */
+.tabs-header {
+    display: flex;
+    margin-bottom: 25px;
+    border-bottom: 2px solid var(--border-light);
+    justify-content: space-around;
+}
+.tabs-header label {
+    cursor: pointer;
+    padding: 10px 0;
+    font-size: 1.25em;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: color 0.3s, border-color 0.3s;
+    flex-grow: 1;
+    text-align: center;
+    border-bottom: 2px solid transparent;
+}
+
+/* Hide radio buttons but use them for state */
+.sign-in, .sign-up {
+    display: none;
+}
+
+.sign-in:checked + .tab,
+.sign-up:checked + .tab {
+    color: var(--primary-blue);
+    border-bottom: 2px solid var(--primary-blue);
+}
+
+/* Tab Content Switching Logic */
+.login-form {
+    position: relative;
+}
+
+.sign-in-htm, .sign-up-htm {
+    display: none;
+    opacity: 0;
+    transition: opacity 0.4s ease-in-out;
+}
+
+/* Show the correct content based on checked radio button */
+.sign-in:checked ~ .login-form .sign-in-htm {
+    display: block;
+    opacity: 1;
+}
+
+.sign-up:checked ~ .login-form .sign-up-htm {
+    display: block;
+    opacity: 1;
+}
+
+/* Message display */
+.msg {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+    margin-bottom: 15px;
+    padding: 10px;
+    border: 1px solid #f8d7da;
+    background-color: #f8d7da; /* Light red background */
+    color: #721c24; /* Dark red text */
+    border-radius: 4px;
+}
+
+.auth-card-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 0;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+}
+{% endblock %}
+
+{% block content %}
+<div class="auth-card-container">
+    <div class="card-custom auth-card">
+        
+        <!-- Radio inputs for tab switching -->
+        <input id="tab-1" type="radio" name="tab" class="sign-in" checked>
+        <input id="tab-2" type="radio" name="tab" class="sign-up">
+        
+        <div class="tabs-header">
+            <label for="tab-1" class="tab">Sign In</label>
+            <label for="tab-2" class="tab">Register</label>
+        </div>
+        
+        <div class="login-form">
+            
+            <!-- Display message section -->
+            <div class="msg" style="display: {{ 'block' if msg else 'none' }};">{{msg}}</div>
+
+            <!-- SIGN IN FORM (Login) -->
+            <div class="sign-in-htm">
+                <form action="/hospital_login" method="post">
+                    <div class="form-group">
+                        <label for="email_login" class="form-label">Hospital Email</label>
+                        <input id="email_login" name="email" type="email" class="form-control-custom" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pass_login" class="form-label">Password</label>
+                        <input id="pass_login" type="password" name="password" class="form-control-custom" required> 
+                    </div>
+                    <div class="form-group">
+                        <input type="submit" class="btn-custom btn-custom-primary w-100" value="Sign In">
+                    </div>
+                </form>
+            </div>
+            
+            <!-- SIGN UP FORM (Register) -->
+            <div class="sign-up-htm">
+                <form action="/hospital_register" method="post">
+                    <div class="form-group">
+                        <label for="name_reg" class="form-label">Hospital Name</label>
+                        <input id="name_reg" type="text" class="form-control-custom" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email_reg" class="form-label">Email Address</label>
+                        <input id="email_reg" type="email" class="form-control-custom" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password_reg" class="form-label">Password</label>
+                        <input id="password_reg" type="password" class="form-control-custom" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password_confirm" class="form-label">Confirm Password</label>
+                        <input id="password_confirm" type="password" class="form-control-custom" name="password_confirm" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone_number" class="form-label">Phone Number</label>
+                        <input id="phone_number" type="tel" class="form-control-custom" name="phone" required maxlength="15">
+                    </div>
+                    <div class="form-group">
+                        <input type="submit" class="btn-custom btn-custom-primary w-100" value="Register Hospital">
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const tab1 = document.getElementById('tab-1');
+        const tab2 = document.getElementById('tab-2');
+        const signInContent = document.querySelector('.sign-in-htm');
+        const signUpContent = document.querySelector('.sign-up-htm');
+        
+        const updateTabs = () => {
+            if (tab1.checked) {
+                signInContent.style.display = 'block';
+                setTimeout(() => signInContent.style.opacity = 1, 10);
+                signUpContent.style.opacity = 0;
+                setTimeout(() => signUpContent.style.display = 'none', 400);
+            } else if (tab2.checked) {
+                signUpContent.style.display = 'block';
+                setTimeout(() => signUpContent.style.opacity = 1, 10);
+                signInContent.style.opacity = 0;
+                setTimeout(() => signInContent.style.display = 'none', 400);
+            }
+        };
+
+        updateTabs();
+
+        tab1.addEventListener('change', updateTabs);
+        tab2.addEventListener('change', updateTabs);
+    });
+</script>
+{% endblock %}

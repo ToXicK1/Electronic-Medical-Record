@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Hospital Dashboard - EHRChain{% endblock %}
+
+{% block extra_css %}
+.dashboard-container {
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: var(--shadow-subtle);
+    border-top: 5px solid var(--secondary-teal);
+}
+
+.welcome-title {
+    font-size: 2.2em;
+    font-weight: 700;
+    margin-bottom: 30px;
+    text-align: center;
+    color: var(--primary-blue);
+}
+.welcome-title span {
+    color: var(--text-dark);
+}
+
+/* --- Search Form Styling --- */
+.search-form {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 40px;
+}
+
+.search-form input[type="text"] {
+    padding: 12px 15px;
+    width: 350px;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    font-size: 1em;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.search-form input[type="text"]:focus {
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 3px rgba(26, 117, 187, 0.1);
+}
+
+/* --- Table Styling --- */
+.table-title {
+    font-size: 1.5em;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--text-dark);
+    border-bottom: 2px solid var(--border-light);
+    padding-bottom: 10px;
+}
+
+.table-responsive-custom {
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.patient-table {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.patient-table th {
+    background-color: var(--primary-blue);
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    padding: 15px;
+    border: none;
+}
+
+.patient-table td {
+    padding: 15px;
+    vertical-align: middle;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.patient-table tr:last-child td {
+    border-bottom: none;
+}
+
+.table-link {
+    margin-right: 15px;
+    color: var(--primary-blue);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.table-link:hover {
+    color: var(--secondary-teal);
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .search-form {
+        flex-direction: column;
+    }
+    .search-form input[type="text"] {
+        width: 100%;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <h2 class="welcome-title">Welcome, <span>{{session['hospital_name']}}</span>!</h2>
+
+    <!-- Patient Search Form -->
+    <form method="post" class="search-form">
+        <input type="text" name="patient_id" placeholder="Enter Patient ID (e.g. pat-123)" class="form-control-custom" required>
+        <button type="submit" class="btn-custom btn-custom-primary">
+            <i data-lucide="search" style="width: 18px; height: 18px; vertical-align: middle; margin-right: 5px;"></i>
+            Search Record
+        </button>
+    </form>
+
+    {% if patient_data %}
+    <h3 class="table-title">Patient Records for ID: <span style="color: var(--primary-blue);">{{ patient_id }}</span></h3>
+    <div class="table-responsive-custom">
+        <table class="table patient-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Age</th>
+                    <th>Temp</th>
+                    <th>Time</th>
+                    <th>Patient ID</th>
+                    <th>Doctor</th>
+                    <th>Prescription</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in patient_data %}
+                <tr>
+                    <td>{{item.id}}</td>
+                    <td><strong>{{item.username}}</strong></td>
+                    <td>{{item.age}}</td>
+                    <td>{{item.temperature}}°C</td>
+                    <td>{{item.time}}</td>
+                    <td><code style="color: var(--primary-blue);">{{item.pat_id}}</code></td>
+                    <td>
+                        {% if item.doctor_name %}
+                            <strong>Dr. {{ item.doctor_name }}</strong>
+                        {% else %}
+                            <span class="text-muted small italic">Not Assigned</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.medicines %}
+                            <div class="small" style="max-width: 200px;">
+                                <strong>Meds:</strong> {{ item.medicines[:50] }}{% if item.medicines|length > 50 %}...{% endif %}<br>
+                                <span class="text-muted italic">{{ item.prescription_date }}</span>
+                            </div>
+                        {% else %}
+                            <span class="text-muted small italic">No Prescription</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.report_file %}
+                            <a href="{{ url_for('view_file', filename=item.report_file) }}" target="_blank" class="table-link">
+                                <i data-lucide="eye" style="width: 14px; height: 14px;"></i> View
+                            </a>
+                            <a href="{{ url_for('download_file', filename=item.report_file) }}" class="table-link">
+                                <i data-lucide="download" style="width: 14px; height: 14px;"></i> Download
+                            </a>
+                        {% else %}
+                            <span class="text-muted small italic">No Report</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% elif request.method == 'POST' %}
+    <div class="text-center py-5">
+        <i data-lucide="search-x" style="width: 48px; height: 48px; color: var(--text-muted); opacity: 0.5; margin-bottom: 15px;"></i>
+        <p class="text-muted">No records found for Patient ID: <strong>{{ request.form.get('patient_id') }}</strong></p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="text-center mt-4">
+    <a href="{{ url_for('index') }}" class="text-muted text-decoration-none small">
+        <i data-lucide="home" style="width: 14px; height: 14px; vertical-align: middle;"></i> Return to Main Home
+    </a>
+</div>
+{% endblock %}

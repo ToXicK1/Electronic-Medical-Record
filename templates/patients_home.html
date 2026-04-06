@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard - EHRChain{% endblock %}
+
+{% block extra_css %}
+.welcome-section {
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: var(--shadow-subtle);
+    margin-bottom: 30px;
+    border-left: 5px solid var(--secondary-teal);
+}
+
+.welcome-section h2 {
+    font-size: 2.2em;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.welcome-section h2 span {
+    color: var(--primary-blue);
+}
+
+.welcome-section p {
+    font-size: 1.1em;
+    color: var(--text-muted);
+}
+
+.action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+}
+
+.action-card {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s, box-shadow 0.3s;
+    text-align: center;
+    border: 1px solid var(--border-light);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.action-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+    border-color: var(--secondary-teal);
+}
+
+.action-card i {
+    color: var(--primary-blue);
+    margin-bottom: 15px;
+}
+
+.action-card h3 {
+    font-size: 1.2em;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--text-dark);
+}
+
+.action-card p {
+    font-size: 0.9em;
+    color: var(--text-muted);
+}
+
+@media (max-width: 768px) {
+    .welcome-section {
+        padding: 30px 20px;
+    }
+    .welcome-section h2 {
+        font-size: 1.8em;
+    }
+    .action-grid {
+        grid-template-columns: 1fr;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<div class="welcome-section">
+    <h2>Welcome, <span>{{username}}</span>!</h2>
+    <p>You are now logged into the **Medical Health Records System**. Use the dashboard below to manage your records and appointments.</p>
+</div>
+
+<div class="action-grid">
+    
+    <!-- Action Card 1: Add Medical Record -->
+    <a href="{{ url_for('addEHR') }}" class="action-card">
+        <i data-lucide="file-plus" style="width: 40px; height: 40px;"></i>
+        <h3>Add Medical Record</h3>
+        <p>Upload new health information to your secure blockchain record.</p>
+    </a>
+
+    <!-- Action Card 2: Book Appointment -->
+    <a href="{{ url_for('book') }}" class="action-card">
+        <i data-lucide="calendar-check" style="width: 40px; height: 40px;"></i>
+        <h3>Book Appointment</h3>
+        <p>Schedule a consultation with a doctor and attach relevant reports.</p>
+    </a>
+    
+    <!-- Action Card 3: Go For Prediction -->
+    <a href="{{ url_for('predict') }}" class="action-card">
+        <i data-lucide="activity" style="width: 40px; height: 40px;"></i>
+        <h3>Health Prediction</h3>
+        <p>Use our AI tool for preliminary health assessments based on your data.</p>
+    </a>
+
+    <!-- Action Card 4: View Doctor Prescription -->
+    <a href="{{ url_for('view_prescription') }}" class="action-card">
+        <i data-lucide="clipboard-list" style="width: 40px; height: 40px;"></i>
+        <h3>View Prescriptions</h3>
+        <p>Review the medical prescriptions issued by your doctors.</p>
+    </a>
+
+</div>
+
+<div class="text-center mt-5">
+    <a href="{{ url_for('index') }}" class="text-muted text-decoration-none small">
+        <i data-lucide="home" style="width: 14px; height: 14px; vertical-align: middle;"></i> Return to Main Home
+    </a>
+</div>
+{% endblock %}

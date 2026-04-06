@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+
+{% block title %}EHRChain | Disease Predictor{% endblock %}
+
+{% block extra_css %}
+.main-container {
+    max-width: 900px;
+    margin: 40px auto;
+}
+
+.form-control-custom {
+    padding: 14px;
+}
+
+#symptom-dropdown {
+    position: absolute;
+    background: white;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    width: 100%;
+    display: none;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 10;
+    box-shadow: var(--shadow-subtle);
+}
+
+.dropdown-item-custom {
+    padding: 10px 15px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.dropdown-item-custom:hover {
+    background: var(--background-light);
+    color: var(--primary-blue);
+}
+
+.tag-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.symptom-chip {
+    background: rgba(26, 117, 187, 0.1);
+    border: 1px solid rgba(26, 117, 187, 0.3);
+    color: var(--primary-blue);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.symptom-chip span {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.shortcut-pill {
+    border: 1px solid var(--border-light);
+    color: var(--text-muted);
+    border-radius: 20px;
+    font-size: 13px;
+    margin: 4px;
+    padding: 5px 15px;
+    background: white;
+    transition: all 0.2s;
+}
+
+.shortcut-pill:hover {
+    border-color: var(--secondary-teal);
+    color: var(--secondary-teal);
+    background: rgba(0, 180, 216, 0.05);
+}
+
+.result-box {
+    border-top: 1px solid var(--border-light);
+    margin-top: 30px;
+    padding-top: 30px;
+}
+
+.badge-disease {
+    background: linear-gradient(135deg, var(--primary-blue), var(--secondary-teal));
+    padding: 15px 30px;
+    border-radius: 12px;
+    font-size: 24px;
+    color: white;
+    font-weight: 700;
+    display: inline-block;
+    box-shadow: var(--shadow-subtle);
+}
+
+.info-card {
+    background: white;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 20px;
+    height: 100%;
+    transition: transform 0.3s;
+}
+
+.info-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-subtle);
+}
+
+.info-header {
+    color: var(--primary-blue);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+    display: block;
+}
+
+.info-card ul {
+    padding-left: 20px;
+    margin-bottom: 0;
+}
+
+.info-card ul li {
+    margin-bottom: 5px;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <div class="card-custom">
+        <h2 style="color: var(--primary-blue); font-weight: 700;">Disease Prediction</h2>
+        <p class="text-muted">Select symptoms to get AI-powered diagnosis and recommendations.</p>
+
+        <form action="/predict" method="POST">
+            <div class="position-relative form-group">
+                <label class="form-label">Search Symptoms</label>
+                <input type="text" id="symptomSearch"
+                    class="form-control-custom"
+                    placeholder="Type to search symptoms (e.g. fever, headache)">
+                <div id="symptom-dropdown"></div>
+            </div>
+
+            <div class="tag-box" id="activeTags"></div>
+
+            <div class="mt-4">
+                <small class="text-muted d-block mb-2">Common Symptoms:</small>
+                <button type="button" class="btn shortcut-pill" onclick="addTag('high_fever')">High Fever</button>
+                <button type="button" class="btn shortcut-pill" onclick="addTag('headache')">Headache</button>
+                <button type="button" class="btn shortcut-pill" onclick="addTag('cough')">Cough</button>
+                <button type="button" class="btn shortcut-pill" onclick="addTag('fatigue')">Fatigue</button>
+                <button type="button" class="btn shortcut-pill" onclick="addTag('vomiting')">Vomiting</button>
+                <button type="button" class="btn shortcut-pill" onclick="addTag('nausea')">Nausea</button>
+                <button type="button" class="btn shortcut-pill" onclick="addTag('skin_rash')">Skin Rash</button>
+                <button type="button" class="btn shortcut-pill" onclick="addTag('joint_pain')">Joint Pain</button>
+            </div>
+
+            <div id="formInputs"></div>
+
+            <button type="submit" class="btn-custom btn-custom-primary w-100 mt-4">ANALYZE & PREDICT</button>
+            
+            {% if error %}
+            <div class="alert alert-danger mt-3 text-center">
+                <i data-lucide="alert-circle" style="width: 18px; height: 18px; vertical-align: middle; margin-right: 5px;"></i>
+                {{ error }}
+            </div>
+            {% endif %}
+            
+            <div class="text-center mt-4">
+                <a href="{{ url_for('patients_home') }}" class="btn-custom btn-custom-secondary w-100">
+                    <i data-lucide="arrow-left" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 5px;"></i>
+                    Return to Dashboard
+                </a>
+            </div>
+        </form>
+
+        {% if predicted_disease %}
+        <div class="result-box">
+            <div class="text-center mb-5">
+                <span class="info-header">Predicted Condition</span>
+                <div class="badge-disease">{{ predicted_disease }}</div>
+            </div>
+
+            <div class="info-card mb-4" style="border-left: 5px solid var(--secondary-teal);">
+                <span class="info-header">Description</span>
+                <p style="font-size: 15px; line-height: 1.6;">{{ dis_desc }}</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="info-card">
+                        <span class="info-header"><i data-lucide="shield-alert" style="width: 16px; height: 16px; margin-right: 5px; vertical-align: middle;"></i> Precautions</span>
+                        <ul>
+                            {% for p in precautions %}
+                            <li>{{ p }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-card">
+                        <span class="info-header"><i data-lucide="pill" style="width: 16px; height: 16px; margin-right: 5px; vertical-align: middle;"></i> Medications</span>
+                        <ul>
+                            {% for m in medications %}
+                            <li>{{ m }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-card">
+                        <span class="info-header"><i data-lucide="utensils" style="width: 16px; height: 16px; margin-right: 5px; vertical-align: middle;"></i> Diet</span>
+                        <ul>
+                            {% for d in diet %}
+                            <li>{{ d }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-card">
+                        <span class="info-header"><i data-lucide="activity" style="width: 16px; height: 16px; margin-right: 5px; vertical-align: middle;"></i> Workout</span>
+                        <ul>
+                            {% for w in workout %}
+                            <li>{{ w }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const symptomList = [
+        {% for s in symptoms_dict.keys() %}
+        "{{ s }}",
+        {% endfor %}
+    ];
+
+
+    const selected = new Set();
+
+    const searchInput = document.getElementById("symptomSearch");
+    const dropdown = document.getElementById("symptom-dropdown");
+    const tagBox = document.getElementById("activeTags");
+    const inputContainer = document.getElementById("formInputs");
+
+    searchInput.addEventListener("input", () => {
+        let q = searchInput.value.toLowerCase();
+        dropdown.innerHTML = "";
+        if (q.length < 1) {
+            dropdown.style.display = "none";
+            return;
+        }
+
+        let matches = symptomList.filter(s => s.toLowerCase().includes(q));
+        if (matches.length > 0) {
+            matches.slice(0, 8).forEach(s => {
+                let div = document.createElement("div");
+                div.className = "dropdown-item-custom";
+                div.innerText = s.replace(/_/g, " ");
+                div.onclick = () => {
+                    addTag(s);
+                    searchInput.value = "";
+                    dropdown.style.display = "none";
+                };
+                dropdown.appendChild(div);
+            });
+            dropdown.style.display = "block";
+        } else {
+            dropdown.style.display = "none";
+        }
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.style.display = "none";
+        }
+    });
+
+    function addTag(symptom) {
+        if (selected.has(symptom)) return;
+        selected.add(symptom);
+        updateUI();
+    }
+
+    function removeTag(symptom) {
+        selected.delete(symptom);
+        updateUI();
+    }
+
+    function updateUI() {
+        tagBox.innerHTML = "";
+        inputContainer.innerHTML = "";
+        selected.forEach(s => {
+            let chip = document.createElement("div");
+            chip.className = "symptom-chip";
+            chip.innerHTML = `${s.replace(/_/g, " ")} <span onclick="removeTag('${s}')">✖</span>`;
+            tagBox.appendChild(chip);
+
+            let hidden = document.createElement("input");
+            hidden.type = "hidden";
+            hidden.name = "symptoms";
+            hidden.value = s;
+            inputContainer.appendChild(hidden);
+        });
+    }
+</script>
+{% endblock %}

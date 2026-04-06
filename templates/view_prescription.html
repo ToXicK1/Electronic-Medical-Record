@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}View Prescriptions - EHRChain{% endblock %}
+
+{% block extra_css %}
+.prescription-container {
+    max-width: 1000px;
+    margin: 20px auto;
+}
+
+.prescription-card {
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: var(--shadow-subtle);
+    border-top: 5px solid var(--secondary-teal);
+}
+
+.head-form {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.head-form h2 {
+    font-size: 2em;
+    font-weight: 700;
+    color: var(--primary-blue);
+    margin-bottom: 5px;
+}
+
+.head-form p {
+    font-size: 0.9em;
+    color: var(--text-muted);
+}
+
+.search-form {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 40px;
+}
+
+.search-form input[type="text"] {
+    padding: 12px 15px;
+    width: 300px;
+}
+
+.table-responsive-custom {
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 20px;
+}
+
+.prescription-table {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.prescription-table th {
+    background-color: var(--primary-blue);
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    padding: 15px;
+    border: none;
+}
+
+.prescription-table td {
+    padding: 15px;
+    vertical-align: top;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border-light);
+    color: var(--text-dark);
+}
+
+.prescription-table tr:last-child td {
+    border-bottom: none;
+}
+
+.prescription-table tr:hover {
+    background-color: rgba(26, 117, 187, 0.02);
+}
+
+.message {
+    text-align: center;
+    color: #721c24;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    padding: 10px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    display: {{ 'block' if msg else 'none' }};
+}
+
+.badge-date {
+    background-color: var(--background-light);
+    color: var(--primary-blue);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+{% endblock %}
+
+{% block content %}
+<div class="prescription-container">
+    <div class="card-custom prescription-card">
+        <header class="head-form">
+            <i data-lucide="clipboard-list" style="width: 40px; height: 40px; margin: 0 auto 10px; color: var(--primary-blue); display: block;"></i>
+            <h2>Your Prescriptions</h2>
+            <p>Enter your Patient ID to retrieve your medical prescriptions from the blockchain.</p>
+        </header>
+
+        {% if msg %}<div class="message">{{ msg }}</div>{% endif %}
+
+        <form method="post" class="search-form">
+            <input type="text" name="patient_id" class="form-control-custom" placeholder="Enter Patient ID (e.g. pat-123)" required>
+            <button type="submit" class="btn-custom btn-custom-primary">
+                <i data-lucide="search" style="width: 18px; height: 18px; vertical-align: middle; margin-right: 5px;"></i>
+                Search
+            </button>
+        </form>
+
+        {% if prescriptions %}
+            <h3 style="font-size: 1.2em; font-weight: 700; color: var(--primary-blue); margin-bottom: 15px;">
+                <i data-lucide="file-text" style="width: 18px; height: 18px; vertical-align: middle; margin-right: 5px;"></i>
+                Records Found
+            </h3>
+            <div class="table-responsive-custom">
+                <table class="table prescription-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Doctor</th>
+                            <th>Diagnosis</th>
+                            <th>Medicines</th>
+                            <th>Dosage</th>
+                            <th>Advice</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in prescriptions %}
+                        <tr>
+                            <td><span class="badge-date">{{ p.date }}</span></td>
+                            <td><strong>Dr. {{ p.doctor_name }}</strong></td>
+                            <td>{{ p.diagnosis }}</td>
+                            <td style="white-space: pre-line;">{{ p.medicines }}</td>
+                            <td style="white-space: pre-line;">{{ p.dosage }}</td>
+                            <td style="white-space: pre-line;">{{ p.advice }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <a href="{{ url_for('patients_home') }}" class="text-muted text-decoration-none small">
+        <i data-lucide="arrow-left" style="width: 14px; height: 14px; vertical-align: middle;"></i> Back to Dashboard
+    </a>
+</div>
+{% endblock %}

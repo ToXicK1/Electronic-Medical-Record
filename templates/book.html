@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment - EHRChain{% endblock %}
+
+{% block extra_css %}
+.auth-card-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 0;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 480px;
+}
+
+.head-form {
+    margin-bottom: 30px;
+    text-align: center;
+}
+.head-form h2 {
+    font-size: 2em;
+    font-weight: 700;
+    color: var(--primary-blue);
+    margin-bottom: 5px;
+}
+.head-form p {
+    font-size: 0.9em;
+    color: var(--text-muted);
+}
+
+.msg {
+    color: #721c24;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    padding: 10px;
+    border-radius: 4px;
+    text-align: center;
+    margin-bottom: 20px;
+    display: {{ 'block' if msg else 'none' }};
+}
+
+.file-input-container {
+    background-color: #f8f9fa;
+    border: 2px dashed var(--border-light);
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.3s;
+}
+
+.file-input-container:hover {
+    border-color: var(--secondary-teal);
+    background-color: rgba(0, 180, 216, 0.05);
+}
+
+.file-input-label {
+    display: block;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.file-input-label i {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--primary-blue);
+}
+{% endblock %}
+
+{% block content %}
+<div class="auth-card-container">
+    <div class="card-custom auth-card">
+        <header class="head-form">
+            <i data-lucide="calendar-plus" style="width: 40px; height: 40px; margin: 0 auto 10px; color: var(--primary-blue); display: block;"></i>
+            <h2>Book Appointment</h2>
+            <p>Schedule a visit and share your preliminary health data.</p>
+        </header>
+        
+        <div class="msg">{{msg}}</div>
+
+        <form action="/bookdata" method="post" enctype="multipart/form-data">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="name" class="form-label">Patient Name</label>
+                        <input id="name" name="name" type="text" class="form-control-custom" placeholder="Your name" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="patid" class="form-label">Patient ID</label>
+                        <input id="patid" name="patid" type="text" class="form-control-custom" placeholder="e.g. pat-123" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="age" class="form-label">Age</label>
+                        <input id="age" name="age" type="number" class="form-control-custom" placeholder="Years" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="temp" class="form-label">Temperature (°C)</label>
+                        <input id="temp" name="temp" type="text" class="form-control-custom" placeholder="e.g. 36.5" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="time" class="form-label">Preferred Time</label>
+                <input id="time" name="time" type="text" class="form-control-custom" placeholder="e.g. Monday, 10:00 AM" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Attach Medical Report (Optional)</label>
+                <div class="file-input-container">
+                    <input type="file" id="report" name="report" accept=".pdf,.doc,.docx" class="d-none">
+                    <label for="report" class="file-input-label">
+                        <i data-lucide="upload-cloud" style="width: 32px; height: 32px; margin: 0 auto;"></i>
+                        <span id="file-name">Click to upload PDF or Word document</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group mt-4">
+                <button type="submit" class="btn-custom btn-custom-primary w-100">CONFIRM BOOKING</button>
+            </div>
+        </form>
+
+        <div class="text-center mt-4">
+            <a href="{{ url_for('patients_home') }}" class="btn-custom btn-custom-secondary w-100">
+                <i data-lucide="arrow-left" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 5px;"></i>
+                Return to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('report').addEventListener('change', function(e) {
+        const fileName = e.target.files[0] ? e.target.files[0].name : 'Click to upload PDF or Word document';
+        document.getElementById('file-name').textContent = fileName;
+        document.querySelector('.file-input-container').style.borderColor = 'var(--secondary-teal)';
+        document.querySelector('.file-input-container').style.backgroundColor = 'rgba(0, 180, 216, 0.05)';
+    });
+</script>
+{% endblock %}

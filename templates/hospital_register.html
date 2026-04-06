@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Hospital Registration - EHRChain{% endblock %}
+
+{% block extra_css %}
+.auth-card-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 0;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 480px;
+}
+
+.head-form {
+    margin-bottom: 30px;
+    text-align: center;
+}
+.head-form h2 {
+    font-size: 2em;
+    font-weight: 700;
+    color: var(--primary-blue);
+    margin-bottom: 5px;
+}
+.head-form p {
+    font-size: 0.9em;
+    color: var(--text-muted);
+}
+
+.msg {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+    margin-bottom: 25px;
+    padding: 10px;
+    border: 1px solid #f8d7da;
+    background-color: #f8d7da;
+    color: #721c24;
+    border-radius: 4px;
+    display: {{ 'block' if msg else 'none' }};
+}
+{% endblock %}
+
+{% block content %}
+<div class="auth-card-container">
+    <div class="card-custom auth-card">
+        <header class="head-form">
+            <i data-lucide="hospital" style="width: 40px; height: 40px; margin: 0 auto 10px; color: var(--primary-blue); display: block;"></i>
+            <h2>Hospital Registration</h2>
+            <p>Register your medical facility on the EHRChain network.</p>
+        </header>
+        
+        <div class="msg">{{msg}}</div>
+
+        <form action="/hospital_register" method="post">
+            <div class="form-group">
+                <label for="name" class="form-label">Hospital Name</label>
+                <input id="name" name="name" type="text" class="form-control-custom" placeholder="Full legal name" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email" class="form-label">Hospital Email</label>
+                <input id="email" name="email" type="email" class="form-control-custom" placeholder="admin@hospital.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input id="password" name="password" type="password" class="form-control-custom" placeholder="Create a strong password" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="phone" class="form-label">Phone Number</label>
+                <input id="phone" name="phone" type="tel" class="form-control-custom" placeholder="Contact number" maxlength="15" required>
+            </div>
+            
+            <div class="form-group">
+                <button type="submit" class="btn-custom btn-custom-primary w-100">REGISTER HOSPITAL</button>
+            </div>
+        </form>
+
+        <div class="text-center mt-4">
+            <p class="small text-muted">Already registered? <a href="{{ url_for('hospital_login') }}" class="text-primary-blue fw-bold">Login Here</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

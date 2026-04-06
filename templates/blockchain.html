@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Blockchain Integrity - EHRChain{% endblock %}
+
+{% block extra_css %}
+.status-ok {
+    color: #28a745;
+    font-weight: 600;
+}
+.status-error {
+    color: #dc3545;
+    font-weight: 700;
+}
+.blockchain-list {
+    margin-top: 20px;
+}
+.list-group-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    border: 1px solid var(--border-light);
+    margin-bottom: 10px;
+    border-radius: 8px !important;
+}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card-custom">
+            <h2 style="color: var(--primary-blue); font-weight: 700; margin-bottom: 20px;">
+                <i data-lucide="shield-check" style="vertical-align: middle; margin-right: 10px;"></i>
+                Blockchain Integrity Check
+            </h2>
+            <p class="text-muted mb-4">Verify the cryptographic integrity of the medical record chain. Any tampering will be instantly detected.</p>
+            
+            <form action="{{ url_for('integrity') }}" method="POST">
+                <button type="submit" class="btn-custom btn-custom-primary w-100">RUN INTEGRITY AUDIT</button>
+            </form>
+
+            {% if results %}
+            <div class="blockchain-list">
+                <h4 class="mt-4 mb-3" style="font-size: 1.1em; font-weight: 600;">Audit Results:</h4>
+                <div class="list-group">
+                    {% for result in results %}
+                    <div class="list-group-item">
+                        <span><strong>Block #{{result['block']}}</strong></span>
+                        <div>
+                            {% if result['result'] == 'ok' %}
+                            <span class="status-ok"><i data-lucide="check-circle" style="width: 16px; height: 16px; vertical-align: middle;"></i> Secure</span>
+                            {% else %}
+                            <span class="status-error"><i data-lucide="alert-triangle" style="width: 16px; height: 16px; vertical-align: middle;"></i> Corrupted!</span>
+                            {% endif %}
+                            
+                            <span class="ms-3">
+                                {% if result['proof'] != -1 %}
+                                <small class="text-muted"><i data-lucide="cpu" style="width: 14px; height: 14px; vertical-align: middle;"></i> Mined</small>
+                                {% else %}
+                                <small class="text-danger"><i data-lucide="clock" style="width: 14px; height: 14px; vertical-align: middle;"></i> Pending Mine</small>
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card-custom">
+            <h2 style="color: var(--primary-blue); font-weight: 700; margin-bottom: 20px;">
+                <i data-lucide="cpu" style="vertical-align: middle; margin-right: 10px;"></i>
+                Mine New Blocks
+            </h2>
+            <p class="text-muted mb-4">Process pending transactions and seal them onto the blockchain using Proof-of-Work (PoW).</p>
+            
+            <form action="{{ url_for('mining') }}" method="POST">
+                <button type="submit" class="btn-custom btn-custom-secondary w-100">START MINING PROCESS</button>
+            </form>
+
+            {% if querry %}
+            <div class="alert alert-success mt-4 d-flex align-items: center;" role="alert">
+                <i data-lucide="check-circle" style="margin-right: 10px;"></i>
+                <div>
+                    <strong>Success!</strong> Successfully mined up to block #{{querry}}. The chain is now synchronized.
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

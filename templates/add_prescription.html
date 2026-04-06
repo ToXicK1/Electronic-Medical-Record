@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Add Prescription - EHRChain{% endblock %}
+
+{% block extra_css %}
+.prescription-container {
+    max-width: 700px;
+    margin: 20px auto;
+}
+
+.prescription-card {
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: var(--shadow-subtle);
+    border-top: 5px solid var(--primary-blue);
+}
+
+.head-form {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.head-form h2 {
+    font-size: 2em;
+    font-weight: 700;
+    color: var(--primary-blue);
+    margin-bottom: 5px;
+}
+
+.head-form p {
+    font-size: 0.9em;
+    color: var(--text-muted);
+}
+
+.message {
+    color: #155724;
+    background-color: #d4edda;
+    border: 1px solid #c3e6cb;
+    padding: 12px;
+    border-radius: 6px;
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 14px;
+    display: {{ 'block' if msg else 'none' }};
+}
+
+textarea.form-control-custom {
+    min-height: 100px;
+    resize: vertical;
+}
+{% endblock %}
+
+{% block content %}
+<div class="prescription-container">
+    <div class="card-custom prescription-card">
+        <header class="head-form">
+            <i data-lucide="pill" style="width: 40px; height: 40px; margin: 0 auto 10px; color: var(--primary-blue); display: block;"></i>
+            <h2>Prescription Form</h2>
+            <p>Issue a new medical prescription for a patient.</p>
+        </header>
+
+        {% if msg %}<div class="message">{{ msg }}</div>{% endif %}
+
+        <form method="post">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="patient_id" class="form-label">Patient ID</label>
+                        <input type="text" id="patient_id" name="patient_id" class="form-control-custom" placeholder="e.g. pat-123" value="{{ request.args.get('patient_id', '') }}" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="doctor_name" class="form-label">Doctor Name</label>
+                        <input type="text" id="doctor_name" name="doctor_name" class="form-control-custom" placeholder="Your full name" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="diagnosis" class="form-label">Diagnosis</label>
+                <input type="text" id="diagnosis" name="diagnosis" class="form-control-custom" placeholder="e.g. Acute Bronchitis">
+            </div>
+
+            <div class="form-group">
+                <label for="medicines" class="form-label">Medicines</label>
+                <textarea id="medicines" name="medicines" class="form-control-custom" placeholder="List medications (e.g. Amoxicillin 500mg, Paracetamol)" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="dosage" class="form-label">Dosage / Instructions</label>
+                <textarea id="dosage" name="dosage" class="form-control-custom" placeholder="e.g. Take one tablet twice daily after meals" style="min-height: 80px;"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="advice" class="form-label">General Advice</label>
+                <textarea id="advice" name="advice" class="form-control-custom" placeholder="e.g. Get plenty of rest, drink fluids" style="min-height: 80px;"></textarea>
+            </div>
+
+            <div class="form-group mt-4">
+                <button type="submit" class="btn-custom btn-custom-primary w-100">SUBMIT PRESCRIPTION</button>
+            </div>
+        </form>
+
+        <div class="text-center mt-4">
+            <a href="{{ url_for('doctor') }}" class="btn-custom btn-custom-secondary w-100">
+                <i data-lucide="arrow-left" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 5px;"></i>
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

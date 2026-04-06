@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Add Patient EHR - EHRChain{% endblock %}
+
+{% block extra_css %}
+.auth-card-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 0;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 480px;
+}
+
+.head-form {
+    margin-bottom: 30px;
+    text-align: center;
+}
+.head-form h2 {
+    font-size: 2em;
+    font-weight: 700;
+    color: var(--primary-blue);
+    margin-bottom: 5px;
+}
+.head-form p {
+    font-size: 0.9em;
+    color: var(--text-muted);
+}
+
+.msg {
+    color: #721c24;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    padding: 10px;
+    border-radius: 4px;
+    text-align: center;
+    margin-bottom: 20px;
+    display: {{ 'block' if msg else 'none' }};
+}
+{% endblock %}
+
+{% block content %}
+<div class="auth-card-container">
+    <div class="card-custom auth-card">
+        <header class="head-form">
+            <i data-lucide="file-text" style="width: 40px; height: 40px; margin: 0 auto 10px; color: var(--primary-blue); display: block;"></i>
+            <h2>Patient EHR</h2>
+            <p>Securely add a new Electronic Health Record to the blockchain.</p>
+        </header>
+        
+        <div class="msg">{{msg}}</div>
+
+        <form action="/adddata" method="post">
+            <div class="form-group">
+                <label for="rid" class="form-label">Record ID</label>
+                <input id="rid" name="rid" type="text" class="form-control-custom" placeholder="Unique Record ID" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="name" class="form-label">Patient Name</label>
+                <input id="name" name="name" type="text" class="form-control-custom" placeholder="Full legal name" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="address" class="form-label">Address</label>
+                <input id="address" name="address" type="text" class="form-control-custom" placeholder="Residential address" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="insuranceid" class="form-label">Insurance ID</label>
+                <input id="insuranceid" name="iid" type="text" class="form-control-custom" placeholder="Policy/Insurance ID" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="phone" class="form-label">Phone Number</label>
+                <input id="phone" name="phone" type="tel" class="form-control-custom" placeholder="Contact number" required>
+            </div>
+            
+            <div class="form-group mt-4">
+                <button type="submit" class="btn-custom btn-custom-primary w-100">SUBMIT TO BLOCKCHAIN</button>
+            </div>
+        </form>
+
+        <div class="text-center mt-4">
+            <a href="{{ url_for('patients_home') }}" class="btn-custom btn-custom-secondary w-100">
+                <i data-lucide="arrow-left" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 5px;"></i>
+                Return to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

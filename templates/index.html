@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}EHRChain - Secure Healthcare Healthcare{% endblock %}
+
+{% block extra_css %}
+/* Hero Section - Clean Banner Style */
+.hero {
+    background-color: #ffffff;
+    padding: 80px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.hero-content {
+    max-width: 600px;
+}
+
+.hero-content h1 {
+    font-size: 3em;
+    font-weight: 800;
+    margin-bottom: 15px;
+    color: var(--primary-blue);
+    line-height: 1.2;
+}
+
+.slogan {
+    font-size: 1.1em;
+    font-weight: 400;
+    margin-bottom: 30px; 
+    color: var(--text-dark);
+}
+
+/* Hero image/illustration container */
+.hero-image {
+    width: 45%;
+    height: 300px;
+    background: linear-gradient(135deg, var(--secondary-teal) 0%, var(--primary-blue) 100%);
+    border-radius: 15px;
+    box-shadow: var(--shadow-subtle);
+    /* Placeholder for an actual illustration */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 1.5em;
+    font-weight: 600;
+}
+
+/* Call to Action Buttons */
+.cta-buttons a {
+    text-decoration: none;
+    padding: 12px 30px; 
+    margin-right: 15px; 
+    border-radius: 8px;
+    font-weight: 600;
+    transition: transform 0.3s, box-shadow 0.3s, opacity 0.3s;
+    display: inline-block;
+}
+
+/* Features Section - Structured Content Blocks */
+.features-section {
+    padding: 60px 0;
+    text-align: center;
+}
+
+.features-section h2 {
+    font-size: 2em;
+    color: var(--primary-blue);
+    margin-bottom: 50px;
+    font-weight: 700;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+}
+
+.feature-card {
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: left;
+    box-shadow: var(--shadow-subtle);
+    border-top: 5px solid var(--secondary-teal);
+    transition: transform 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.card-icon {
+    color: var(--secondary-teal);
+    margin-bottom: 15px;
+}
+
+.feature-card h3 {
+    font-size: 1.2em;
+    color: var(--primary-blue);
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.feature-card p {
+    font-size: 0.9em;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 60px 0;
+    }
+    .hero-image {
+        width: 80%;
+        margin-top: 40px;
+        height: 250px;
+    }
+    .hero-content {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .hero-content h1 {
+        font-size: 2.2em; 
+    }
+    .slogan {
+        font-size: 1em;
+    }
+    .cta-buttons a {
+        display: block;
+        margin: 10px 0;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section - Clean Banner -->
+<div class="hero">
+    <div class="hero-content">
+        <h1>The Future of Healthcare Data is **Decentralized** and **Secure**</h1>
+        <p class="slogan">Our Electronic Health Record (EHR) system leverages immutable **Blockchain** technology to ensure trust, transparency, and complete privacy for every medical record.</p>
+        <div class="cta-buttons">
+            <!-- Updated CTA to match new navigation links -->
+            <a href="{{ url_for('patients') }}" class="btn-custom btn-custom-primary">Access Your Health Records</a>
+            <a href="{{ url_for('doctor') }}" class="btn-custom btn-custom-secondary">Join as a Healthcare Provider</a>
+        </div>
+    </div>
+    <div class="hero-image">
+        Secure & Interoperable EHR System 
+    </div>
+</div>
+
+<!-- Features Section - Structured Content Blocks -->
+<section class="features-section">
+    <h2>Key Components of EHRChain</h2>
+    <div class="feature-grid">
+        
+        <div class="feature-card">
+            <i data-lucide="fingerprint" class="w-8 h-8 card-icon"></i>
+            <h3>Unique Patient Identifier</h3>
+            <p>Every user is assigned a unique, de-identified ID linked to their medical history, ensuring absolute privacy and security of data ownership.</p>
+        </div>
+
+        <div class="feature-card">
+            <i data-lucide="lock" class="w-8 h-8 card-icon"></i>
+            <h3>Consent Management</h3>
+            <p>Patients have granular control. Your health data is only shared with doctors or institutions you explicitly authorize, recorded immutably on the chain.</p>
+        </div>
+
+        <div class="feature-card">
+            <i data-lucide="shield" class="w-8 h-8 card-icon"></i>
+            <h3>Blockchain Integrity</h3>
+            <p>All record changes and transactions are cryptographically sealed, eliminating the risk of tampering and creating an audit trail of unparalleled integrity.</p>
+        </div>
+
+        <div class="feature-card">
+            <i data-lucide="activity" class="w-8 h-8 card-icon"></i>
+            <h3>Interoperability</h3>
+            <p>Seamlessly share your records between registered doctors and hospitals, reducing delays and improving the quality of coordinated care.</p>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

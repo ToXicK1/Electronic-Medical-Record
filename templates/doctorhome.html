@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard - EHRChain{% endblock %}
+
+{% block extra_css %}
+.dashboard-container {
+    background-color: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: var(--shadow-subtle);
+    border-top: 5px solid var(--primary-blue);
+}
+
+.header-section {
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.header-section h1 {
+    font-size: 24px;
+    color: var(--primary-blue);
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.header-section h2 {
+    font-size: 15px;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+/* TABLE STYLING */
+.table-responsive-custom {
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.patient-table {
+    margin-bottom: 0;
+}
+
+.patient-table th {
+    background-color: var(--primary-blue);
+    color: white;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    padding: 15px;
+    border: none;
+}
+
+.patient-table td {
+    padding: 15px;
+    vertical-align: middle;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.patient-table tbody tr:hover {
+    background-color: rgba(26, 117, 187, 0.02);
+}
+
+.btn-action {
+    padding: 8px 15px;
+    font-size: 13px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-block;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.btn-download {
+    background-color: #f8f9fa;
+    color: var(--text-dark);
+    border: 1px solid var(--border-light);
+}
+
+.btn-download:hover {
+    background-color: var(--border-light);
+    color: var(--primary-blue);
+}
+
+.btn-add-prescription {
+    background-color: var(--secondary-teal);
+    color: white;
+    border: none;
+}
+
+.btn-add-prescription:hover {
+    background-color: #0096b4;
+    color: white;
+    transform: translateY(-1px);
+}
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="header-section">
+        <h1>Doctor Dashboard: Patient Bookings</h1>
+        <h2>Welcome Back, <strong>Dr. {{username}}</strong>. Here are your scheduled appointments.</h2>
+    </div>
+
+    <div class="table-responsive-custom">
+        <table class="table patient-table">
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Patient Name</th>
+                    <th>Age</th>
+                    <th>Temp</th>
+                    <th>Time</th>
+                    <th>Patient ID</th>
+                    <th>Medical Report</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in data %}
+                <tr>
+                    <td>{{item.id}}</td>
+                    <td><strong>{{item.username}}</strong></td>
+                    <td>{{item.age}}</td>
+                    <td>{{item.temperature}}°C</td>
+                    <td>{{item.time}}</td>
+                    <td><code style="color: var(--primary-blue);">{{item.pat_id}}</code></td>
+                    <td>
+                        {% if item.report_file %}
+                            <a href="{{ url_for('uploaded_file', filename=item.report_file) }}"
+                               download class="btn-action btn-download">
+                               <i data-lucide="download" style="width: 14px; height: 14px; vertical-align: middle; margin-right: 5px;"></i>
+                               Download Report
+                            </a>
+                        {% else %}
+                            <span class="text-muted small">No Report Uploaded</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('add_prescription', patient_id=item.pat_id) }}" class="btn-action btn-add-prescription">
+                            <i data-lucide="file-text" style="width: 14px; height: 14px; vertical-align: middle; margin-right: 5px;"></i>
+                            Add Prescription
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+            {% if not data %}
+                <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">
+                        <i data-lucide="calendar" style="width: 48px; height: 48px; margin-bottom: 10px; opacity: 0.3;"></i>
+                        <p>No appointments scheduled at the moment.</p>
+                    </td>
+                </tr>
+            {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <a href="{{ url_for('index') }}" class="text-muted text-decoration-none small">
+        <i data-lucide="arrow-left" style="width: 14px; height: 14px; vertical-align: middle;"></i> Return to Main Dashboard
+    </a>
+</div>
+{% endblock %}

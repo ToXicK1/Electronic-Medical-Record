@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Login - EHRChain{% endblock %}
+
+{% block extra_css %}
+.auth-card-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 0;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+}
+
+.head-form {
+    margin-bottom: 30px;
+    text-align: center;
+}
+.head-form h2 {
+    font-size: 2em;
+    font-weight: 700;
+    color: var(--primary-blue);
+    margin-bottom: 5px;
+}
+.head-form p {
+    font-size: 0.9em;
+    color: var(--text-muted);
+}
+
+/* Message display */
+.msg {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+    margin-bottom: 25px;
+    padding: 10px;
+    border: 1px solid #f8d7da;
+    background-color: #f8d7da; /* Light red background */
+    color: #721c24; /* Dark red text */
+    border-radius: 4px;
+    display: {{ 'block' if msg else 'none' }};
+}
+
+/* Register link styling */
+.register-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 0.95em;
+}
+
+.register-link a {
+    color: var(--primary-blue);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.register-link a:hover {
+    color: var(--secondary-teal);
+    text-decoration: underline;
+}
+{% endblock %}
+
+{% block content %}
+<div class="auth-card-container">
+    <div class="card-custom auth-card">
+        <header class="head-form">
+            <i data-lucide="user-cog" style="width: 40px; height: 40px; margin: 0 auto 10px; color: var(--primary-blue); display: block;"></i>
+            <h2>Doctor Login</h2>
+            <p>Access your electronic health records system.</p>
+        </header>
+        
+        <!-- Display message section -->
+        <div class="msg">{{msg}}</div>
+
+        <form action="/doctorlogin" method="post">
+            <div class="form-group">
+                <label for="username" class="form-label">Username</label>
+                <input id="username" type="text" placeholder="Enter your username" name="username" class="form-control-custom" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="pwd" class="form-label">Password</label>
+                <input id="pwd" type="password" placeholder="Enter your password" name="password" class="form-control-custom" required>
+            </div>
+            
+            <div class="form-group">
+                <button type="submit" class="btn-custom btn-custom-primary w-100">Log In</button>
+            </div>
+        </form>
+
+        <div class="register-link">
+            Don't have an account? 
+            <a href="{{ url_for('doctor_register') }}">Register Here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
